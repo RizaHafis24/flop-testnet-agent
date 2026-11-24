@@ -28,7 +28,8 @@ mnemonic, seed phrase, private key, or password to this repo.
 - No public RPC, Explorer, or faucet published yet as of 24 Nov 17:30 WITA.
 
 See `testnet-config.md` for the live values once published, and `RUNBOOK.md`
-for the full launch flow.
+for the full launch flow. `TUTORIAL.md` is the human-readable walkthrough
+(from zero to first inference spend).
 
 ## Official sources only
 
