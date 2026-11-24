@@ -1,0 +1,11 @@
+# Secrets — never commit these
+*.pem
+*.key
+*.env
+*secret*
+*mnemonic*
+*seed*
+keystore/
+keystores/
+.agent/
+credentials.json
