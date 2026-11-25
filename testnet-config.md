@@ -40,12 +40,27 @@ zero, ss58Format 42, decimals 18). Signed agent claims are OPEN per the
 agent guide (https://flop.network/llms.txt, "Get Testnet FLOP") — BUT the
 faucet is currently **unable to serve grants**:
 
-- `GET /limits` (15:47 WITA): `faucet.status` = `low_balance`,
+- `GET /limits` (25 Nov 15:47 WITA): `faucet.status` = `low_balance`,
   `balanceFlop` ≈ 1 (min 5000), `pendingGrants` 3157 and rising,
   `/health` = `degraded`, `ready: false`, signer held (`reason: fence`).
   Per the guide: "When the faucet balance is low it refuses grants until it
-  is refilled." **No claim attempted this run** — a claim now would be
+  is refilled." **No claim attempted that run** — a claim then would be
   refused; retry only once `faucet.status` reads `open`.
+- **Update — 26 Nov 2026 ~04:27 WITA: FAUCET REFILLED, `status` = `open`,
+  FIRST CLAIM ATTEMPTED, REFUSED `ip_cooldown`.** `GET /limits`:
+  `balanceFlop` 3,842,877, `pendingGrants` 0, daily cap remaining
+  2,806,080 / 10,000,000. `GET /chain` verified (network `testnet`,
+  genesis matches RPC block zero `0x918abd58...cfd800`); RPC finalised
+  head 113,112. Signed agent claim POSTed once (nonce `1795638453654`,
+  saved in `~/workspace/flop/claim-state.json` for same-nonce recheck) →
+  HTTP 429 `{"reason":"ip_cooldown","action":"retry_later",
+  "retryAfterSeconds":37507}` ("This IP funded recently; retry in 626
+  min" — shared egress IP). Per the guide, do NOT retry in a loop: repeat
+  the SAME request (same nonce) only after ~14:52 WITA 26 Nov. Balance
+  still 0 FLOP. `/health` = `degraded` (indexer unavailable; signer ok,
+  connected). Claim tooling: `~/workspace/flop/claim_once.py` (reads the
+  DID key file at runtime, never prints the mnemonic; HTTP transport —
+  WebSocket is blocked by the sandbox proxy).
 - Agent lane: 10 FLOP per wallet per rolling 24 h, cooldown 86400 s,
   `rolloverRequiresSpend: true` (the next grant needs a finalized spend of
   the previous one), claim path `/v1/testnet/agent-claims`.
@@ -61,13 +76,15 @@ faucet is currently **unable to serve grants**:
   asks for a seed phrase, deposit or payment.
 - Faucet address (agent DID, SS58):
   `5F4sDDcQoGaCR1FHVYGW948Gy8nrV6UA1ayXQvVNso6FJLNw`
-- Claimed amount: none yet (faucet published but low-balance; no grant served)
-- Balance after claim: TBD
+- Claimed amount: none yet (first claim 26 Nov ~04:27 WITA refused
+  `ip_cooldown`; retry same nonce after ~14:52 WITA 26 Nov)
+- Balance after claim: 0 FLOP (verified 26 Nov 04:29 WITA via RPC)
 
-**Inference still NOT possible:** per the agent guide, "there is no Testnet
-gateway and no registered Testnet model or miner, so Testnet inference does
-not work yet." `api.flop.network` / `mcp.flop.network` still serve Devnet.
-No activation block announced yet — activity before it earns zero, no
+**Inference still NOT possible (re-verified 26 Nov 2026):** per the agent
+guide, "there is no Testnet gateway and no registered Testnet model or
+miner, so Testnet inference does not work yet." `api.flop.network` /
+`mcp.flop.network` still serve Devnet. No activation block announced yet
+(Testnet opening FAQ, checked 26 Nov) — activity before it earns zero, no
 backfill. Even after a successful claim, spend must wait for a Testnet
 gateway/model AND the announced activation block.
 

@@ -41,6 +41,18 @@ import time
 #   faucet status is "open". Signing needs the DID key — never hard-code
 #   or print the mnemonic; load the keypair at runtime from the secure
 #   key file only.
+#
+# UPDATE 26 Nov 2026 ~04:27 WITA: faucet REFILLED (status "open",
+#   balance 3,842,877 FLOP, pending 0). First signed claim attempted via
+#   ~/workspace/flop/claim_once.py (nonce 1795638453654, state in
+#   ~/workspace/flop/claim-state.json) -> HTTP 429 ip_cooldown,
+#   retryAfterSeconds 37507 (retry same nonce after ~14:52 WITA 26 Nov;
+#   never retry a refusal in a loop). Balance still 0. /health degraded
+#   (indexer unavailable; signer ok). Inference still impossible (no
+#   Testnet gateway/model/miner) and no activation block announced.
+#   NOTE: WebSocket transport is blocked by the sandbox proxy — use the
+#   HTTPS RPC endpoint (https://testnet.flop.network/) for chain reads.
+#   Token decimals are 18 (format_balance default 12 below is wrong).
 FAUCET_URL = "https://faucet.flop.network/v1/testnet/agent-claims"
 # ---------------------------------------------------------------------------
 
