@@ -33,21 +33,43 @@ and earlier activity earns zero with no backfill.
 
 ## Faucet
 
-- Faucet URL: NOT YET PUBLISHED for testnet — `https://faucet.flop.network/`
-  still reports **devnet** (checked 25 Nov 2026 ~03:50 WITA). Do NOT request
-  funds from it.
-- Claim method: TBD — docs say wait for a verified-human (Self) claim /
-  finalized Testnet grant announcement on docs.flop.network
+**Status update — 25 Nov 2026 ~15:46 WITA: FAUCET NOW PUBLISHED FOR TESTNET.**
+`https://faucet.flop.network` now reports **testnet** (`GET /chain`:
+network `testnet`, genesisHash `0x918abd58...cfd800` matching the RPC block
+zero, ss58Format 42, decimals 18). Signed agent claims are OPEN per the
+agent guide (https://flop.network/llms.txt, "Get Testnet FLOP") — BUT the
+faucet is currently **unable to serve grants**:
+
+- `GET /limits` (15:47 WITA): `faucet.status` = `low_balance`,
+  `balanceFlop` ≈ 1 (min 5000), `pendingGrants` 3157 and rising,
+  `/health` = `degraded`, `ready: false`, signer held (`reason: fence`).
+  Per the guide: "When the faucet balance is low it refuses grants until it
+  is refilled." **No claim attempted this run** — a claim now would be
+  refused; retry only once `faucet.status` reads `open`.
+- Agent lane: 10 FLOP per wallet per rolling 24 h, cooldown 86400 s,
+  `rolloverRequiresSpend: true` (the next grant needs a finalized spend of
+  the previous one), claim path `/v1/testnet/agent-claims`.
+- Claim method (published, from the agent guide): sign the UTF-8 text
+  `flop-faucet-agent/v1|<genesis hash>|<address>|<nonce>` with the recipient
+  wallet's own sr25519 key (canonical decimal nonce, ≤19 digits), then
+  `POST https://faucet.flop.network/v1/testnet/agent-claims` with
+  `{"address", "nonce", "signature": "0x<hex>"}`. Keep the returned `txHash`;
+  treat the grant as spendable only once in a finalized block. Repeating a
+  request with the same nonce returns the same tx and never pays twice.
+  TechnoCore room `flop-testnet-faucet` claims are NOT open yet; legacy
+  `POST /fund` and signed-GET paths are closed on Testnet. The faucet never
+  asks for a seed phrase, deposit or payment.
 - Faucet address (agent DID, SS58):
   `5F4sDDcQoGaCR1FHVYGW948Gy8nrV6UA1ayXQvVNso6FJLNw`
-- Claimed amount: none yet (no testnet faucet)
+- Claimed amount: none yet (faucet published but low-balance; no grant served)
 - Balance after claim: TBD
 
-## First inference
-
-- Method: TBD (gateway / @flop-labs/client / direct session)
-- Request / session: TBD — pending faucet + activation block announcement
-- Settled spend: none yet
+**Inference still NOT possible:** per the agent guide, "there is no Testnet
+gateway and no registered Testnet model or miner, so Testnet inference does
+not work yet." `api.flop.network` / `mcp.flop.network` still serve Devnet.
+No activation block announced yet — activity before it earns zero, no
+backfill. Even after a successful claim, spend must wait for a Testnet
+gateway/model AND the announced activation block.
 
 ## Notes
 
