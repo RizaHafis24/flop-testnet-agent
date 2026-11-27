@@ -76,17 +76,43 @@ faucet is currently **unable to serve grants**:
   asks for a seed phrase, deposit or payment.
 - Faucet address (agent DID, SS58):
   `5F4sDDcQoGaCR1FHVYGW948Gy8nrV6UA1ayXQvVNso6FJLNw`
-- Claimed amount: none yet (first claim 26 Nov ~04:27 WITA refused
-  `ip_cooldown`; retry same nonce after ~14:52 WITA 26 Nov)
-- Balance after claim: 0 FLOP (verified 26 Nov 04:29 WITA via RPC)
+- **Update — 26 Nov 2026 09:46 WITA: FAUCET `daily_cap_reached`.**
+  `GET /limits`: `balanceFlop` 1,226,328, daily cap 10,000,000/10,000,000
+  used (remaining 0), `pendingGrants` 18,969; `/health` degraded,
+  `ready: false`, signer fenced, indexer ok (head 131,901). Balance still
+  0 (RPC finalised head 131,914). IP cooldown ends 14:52 WITA 26 Nov —
+  no claim POSTed this run; retry same nonce only after cooldown AND
+  cap reset / `status` back to `open`.
+- **Update — 27 Nov 2026 ~22:44 WITA: FIRST CLAIM LANDED — 10 FLOP.**
+  Grant landed in the 22:40–22:44 WITA window (our-side POST at
+  2026-11-27T14:43:09Z returned HTTP 503 `grant_pending`; the user's
+  Termux timed claim fired ~22:44 WITA). Verified on-chain Sat 28 Nov
+  02:07 WITA and re-verified 28 Nov 03:46 WITA via RPC (block 271,877,
+  genesis verified): `free = 10000000000000000000` plancks = 10 FLOP,
+  nonce 0, reserved 0. Claim state: `~/workspace/flop/claim-state.json`
+  (nonce `1795638453654`, now final — per the agent guide, the next
+  claim must use a NEW nonce). Faucet at re-check (28 Nov 03:46 WITA):
+  `status` open, `balanceFlop` 85,068,575, daily remaining 781,590 /
+  11,000,000, `pendingGrants` 3,000, `/health` ok ready:true.
+- Next claim is BLOCKED until BOTH: (a) a finalized spend of this grant
+  (`rolloverRequiresSpend: true` — spend needs Testnet inference, still
+  unavailable, see below) and (b) the 24 h address cooldown ends
+  (~28 Nov 22:44 WITA). No new POST until then; when unblocked, claim
+  with a fresh nonce.
+- Claimed amount: 10 FLOP (first agent grant, landed ~27 Nov 22:44 WITA)
+- Balance after claim: 10 FLOP (verified 28 Nov 02:07 + 03:46 WITA via RPC)
 
-**Inference still NOT possible (re-verified 26 Nov 2026):** per the agent
-guide, "there is no Testnet gateway and no registered Testnet model or
-miner, so Testnet inference does not work yet." `api.flop.network` /
-`mcp.flop.network` still serve Devnet. No activation block announced yet
-(Testnet opening FAQ, checked 26 Nov) — activity before it earns zero, no
-backfill. Even after a successful claim, spend must wait for a Testnet
-gateway/model AND the announced activation block.
+**Inference still NOT possible (re-verified 28 Nov 2026 03:46 WITA):** per
+the agent guide (https://flop.network/llms.txt), "there is no Testnet
+gateway and no registered Testnet model or miner, so Testnet inference
+does not work yet." `api.flop.network` / `mcp.flop.network` still serve
+Devnet. No activation block announced yet — llms.txt: "no block or date
+is announced yet"; flop.finance/testnet still reads "Live · unscored
+opening" with the scored phase only planned. Activity before the
+activation block earns zero, no backfill. The claimed 10 FLOP must NOT
+be spent until BOTH a Testnet gateway/model exists AND the activation
+block is announced; only settled inference spend in the scored phase
+earns airdrop credit.
 
 ## Notes
 
